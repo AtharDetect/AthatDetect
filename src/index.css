@@ -1,0 +1,339 @@
+@import "tailwindcss";
+
+/**
+ * ───────────────────────────────────────────────────────────────────────────
+ *  Athar's visual system.
+ * ───────────────────────────────────────────────────────────────────────────
+ *
+ *  ONE accent colour, everywhere.
+ *
+ *  A previous build gave each of the three steps its own hue — cyan, violet,
+ *  brass — on the theory that they do different jobs and should look
+ *  different. In practice it read as three unrelated products wearing the same
+ *  logo, and the interface appeared to change identity as you moved through a
+ *  single task. Steps are distinguished by layout, density and typography;
+ *  never by rebranding.
+ *
+ *  So: `--brand` is fixed. The three screens differ in what they put on the
+ *  page and how tightly it is packed, which is how a real instrument
+ *  distinguishes its modes.
+ *
+ *  The severity ramp is deliberately kept off the brand hue. Brand green means
+ *  "this is a control"; ramp green means "this reading is fine". The two must
+ *  never be confused, which is why the brand is a cool teal-green and the ramp
+ *  starts at a warmer, yellower green.
+ */
+
+@theme {
+  /* Surfaces. Five steps, far enough apart to read as layers. */
+  --color-void: #070910;
+  --color-inset: #0a0d15;
+  --color-panel: #0e1119;
+  --color-raised: #161b28;
+  --color-paper: #12151f;
+
+  --color-line: #212836;
+  --color-line-soft: #181d29;
+
+  /* Text */
+  --color-ink: #eaeef7;
+  --color-ink-dim: #98a3b8;
+  --color-ink-faint: #616c84;
+
+  /* The brand. One colour, used for every control and every active state. */
+  --color-brand: #45e0bd;
+  --color-brand-deep: #1d8d76;
+
+  /**
+   * The severity ramp. Green is fine, red is not, and the two steps between
+   * are the warning. Used on every country everywhere — the globe, the ranked
+   * readouts, the score, the meters — so that one glance anywhere in the
+   * product answers "how bad is this" without a key.
+   *
+   * Never used for chrome and never used for a control. Brand teal says "this
+   * is a button"; ramp green says "this reading is fine". They are kept far
+   * enough apart in hue that no dot is ambiguous.
+   */
+  --color-good: #4ade80;
+  --color-mid: #facc15;
+  --color-warn: #f97316;
+  --color-alert: #ef4444;
+
+  /* The recording light. One meaning only: this is happening now. */
+  --color-live: #ff3b30;
+
+  /* Frame identity, used only in the frame-mix readout */
+  --color-frame-defence: #7dd3fc;
+  --color-frame-geopolitical: #f87171;
+  --color-frame-energy: #fbbf24;
+  --color-frame-faith: #86efac;
+  --color-frame-economy: #34d399;
+  --color-frame-technology: #22d3ee;
+  --color-frame-humanitarian: #f0abfc;
+  --color-frame-culture: #c084fc;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-arabic: "IBM Plex Sans Arabic", "Inter", sans-serif;
+  /* A news face. Carries the wordmark, the step titles and the record. */
+  --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;
+
+  --radius-panel: 12px;
+}
+
+@layer base {
+  :root {
+    --brand: var(--color-brand);
+    --brand-soft: color-mix(in oklab, var(--color-brand) 11%, transparent);
+    --brand-line: color-mix(in oklab, var(--color-brand) 28%, transparent);
+  }
+
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    background: var(--color-void);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-void);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior-y: none;
+  }
+
+  /* A very low-contrast field. Atmosphere, not a pattern anyone can count. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 110% 70% at 50% -8%, var(--brand-soft), transparent 62%),
+      linear-gradient(to right, rgba(255, 255, 255, 0.016) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.016) 1px, transparent 1px);
+    background-size: 100% 100%, 76px 76px, 76px 76px;
+    mask-image: radial-gradient(ellipse 100% 75% at 50% 0%, #000 35%, transparent 100%);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--brand) 30%, transparent);
+    color: var(--color-ink);
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--color-line); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #2c3549; }
+
+  [dir="rtl"], .ar {
+    font-family: var(--font-arabic);
+    line-height: 1.9;
+  }
+}
+
+@layer components {
+  /* ── Surfaces ─────────────────────────────────────────────────────────── */
+
+  .panel {
+    background: var(--color-panel);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+  }
+
+  /* The primary object of a screen. One per screen, never two. */
+  .panel-key {
+    background: linear-gradient(180deg, var(--color-raised), var(--color-panel) 55%);
+    border: 1px solid var(--brand-line);
+    border-radius: var(--radius-panel);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--brand) 7%, transparent),
+      0 24px 60px -34px color-mix(in oklab, var(--brand) 40%, transparent);
+  }
+
+  /* Recessed. For evidence and anything being examined rather than acted on. */
+  .panel-inset {
+    background: var(--color-inset);
+    border: 1px solid var(--color-line-soft);
+    border-radius: 8px;
+  }
+
+  /**
+   * The record. The only surface in the product that looks like a document
+   * rather than a panel: warmer ground, a serif face, generous leading and a
+   * rule down the side. It is the one thing on screen nobody may edit, and it
+   * should not look like the things they can.
+   */
+  .document {
+    background: var(--color-paper);
+    border: 1px solid var(--color-line);
+    border-left: 2px solid var(--brand);
+    border-radius: 4px;
+    font-family: var(--font-display);
+    font-size: 15.5px;
+    line-height: 1.75;
+    color: #d9dfeb;
+  }
+
+  .document p + p { margin-top: 0.85em; }
+
+  /* ── Type ─────────────────────────────────────────────────────────────── */
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+  }
+
+  .eyebrow-brand {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--brand);
+  }
+
+  /* Step titles. Serif, because the three screens are a piece of editorial
+     work and the interface should admit it. */
+  .step-title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.14;
+    color: var(--color-ink);
+  }
+
+  /* ── The trigger highlight ────────────────────────────────────────────── */
+
+  /**
+   * A substitution shown inside its own sentence.
+   *
+   * The whole method of the analysis screen is that findings are not restated,
+   * they are pointed at. So the fragment that fired is marked in the quote
+   * itself, and the mark carries the severity colour rather than a house one.
+   */
+  .trigger {
+    background: color-mix(in oklab, currentColor 16%, transparent);
+    border-bottom: 1.5px solid currentColor;
+    border-radius: 2px;
+    padding: 0.5px 3px;
+    font-weight: 500;
+  }
+
+  .hairline {
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      var(--color-line) 10%,
+      var(--color-line) 90%,
+      transparent
+    );
+  }
+
+  /* A left rail marking who owns a move. */
+  .rail {
+    border-left: 2px solid var(--brand);
+    padding-left: 14px;
+  }
+
+  /**
+   * A row in a dense list. Data-dense dashboards live or die on whether you
+   * can track across a row, so the hover has to cover the whole width and be
+   * unmistakable without being loud.
+   */
+  .row {
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+  .row:hover {
+    background: color-mix(in oklab, var(--color-raised) 70%, transparent);
+  }
+}
+
+@layer utilities {
+  .tnum { font-variant-numeric: tabular-nums; }
+  .brand-text { color: var(--brand); }
+  .brand-bg { background: var(--brand); }
+  .brand-border { border-color: var(--brand-line); }
+  .brand-tint { background: var(--brand-soft); }
+
+  @keyframes athar-sweep {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(320%); }
+  }
+  @keyframes athar-pulse {
+    0%, 100% { opacity: 0.35; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.35); }
+  }
+  @keyframes athar-rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes athar-scan {
+    0%, 100% { opacity: 0.28; }
+    50% { opacity: 0.62; }
+  }
+
+  .animate-rise { animation: athar-rise 0.42s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .animate-beacon { animation: athar-pulse 2.4s ease-in-out infinite; }
+  .animate-scan { animation: athar-scan 4s ease-in-out infinite; }
+
+  /**
+   * The urgency beacon on the globe.
+   *
+   * A ring that expands out of the marker and fades, like a radar return. It
+   * runs faster the worse the reading is — `--beat` is set inline from the
+   * country's own index — so a screen of dots reads as a rhythm before anyone
+   * has read a single number. Only markers above the watch threshold get one;
+   * if everything pulsed, nothing would.
+   */
+  @keyframes athar-ping {
+    0% { transform: scale(1); opacity: 0.55; }
+    70% { transform: scale(3.2); opacity: 0; }
+    100% { transform: scale(3.2); opacity: 0; }
+  }
+  .beacon-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: currentColor;
+    animation: athar-ping var(--beat, 2s) cubic-bezier(0, 0, 0.2, 1) infinite;
+    pointer-events: none;
+  }
+
+  /* Staggered entrance for lists, so a screen assembles rather than appearing.
+     Capped at six: past that it reads as slow rather than considered. */
+  .stagger > * { animation: athar-rise 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .stagger > *:nth-child(1) { animation-delay: 0.02s; }
+  .stagger > *:nth-child(2) { animation-delay: 0.06s; }
+  .stagger > *:nth-child(3) { animation-delay: 0.1s; }
+  .stagger > *:nth-child(4) { animation-delay: 0.14s; }
+  .stagger > *:nth-child(5) { animation-delay: 0.18s; }
+  .stagger > *:nth-child(n + 6) { animation-delay: 0.22s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
